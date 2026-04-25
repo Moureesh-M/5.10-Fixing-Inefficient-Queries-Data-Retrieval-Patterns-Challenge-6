@@ -1,13 +1,18 @@
 import { getProducts, getProductById } from './product.service.js';
 
+function sendError(res, err) {
+  const statusCode = err?.statusCode || 500;
+  const message = err?.message || 'Internal Server Error';
+  return res.status(statusCode).json({ error: message });
+}
+
 export async function listProducts(req, res) {
   try {
-    // ❌ Raw query params passed directly, no validation
-    const products = await getProducts(req.query);
-    res.json(products);
+    const result = await getProducts(req.query);
+    res.json(result);
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: 'Internal Server Error' });
+    sendError(res, err);
   }
 }
 
@@ -19,6 +24,6 @@ export async function getProduct(req, res) {
     res.json(product);
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: 'Internal Server Error' });
+    sendError(res, err);
   }
 }
